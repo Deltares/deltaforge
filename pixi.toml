@@ -2,15 +2,16 @@
 name = "iMODforge"
 channels = ["conda-forge", "bioconda"]
 platforms = ["win-64"]
+version = "0.7.0"
 
 [dependencies]
-pixi = "*"
+pixi = ">=0.84.2"
 pixi-pack = ">=0.5.0,<2"
 pixi-unpack = "*"
 dotnet-sdk = ">=9.0.202,<10"
 
 [feature.imodforge.dependencies]
-python = "3.12.*"
+python = "3.14.*"
 imod = "*"
 xugrid = "*"
 numpy = "*"
@@ -37,7 +38,7 @@ cmd = "pixi update -e {{ environment }}"
 
 [tasks.build]
 args = ["environment"]
-cmd = "IMOD_VERSION=$(powershell ./get_package_version.ps1 imod) && dotnet build {{ environment }} -c Release -p:iMODVersion=$IMOD_VERSION"
+cmd = "IMOD_VERSION=$(powershell ./get_package_version.ps1 {{ environment }} imod) && dotnet build {{ environment }} -c Release -p:iMODVersion=$IMOD_VERSION"
 
 [tasks.test-install]
 args = ["environment"]
@@ -51,36 +52,16 @@ cmd = "msiexec /passive /x {{ environment }}\\bin\\Release\\en-us\\{{ environmen
 args = ["environment"]
 cmd = "pixi-pack --environment {{ environment }} --output-file {{ environment }}\\obj\\{{ environment }}.tar pixi.toml"
 
-# TODO: Pixi 0.47 will be able to pass arguments as {{ environment}} into tasks.
-# https://github.com/prefix-dev/pixi/issues/3538
-# Then it will be possible to just have a task called "create".
-# [tasks.create]
-# args = ["environment"]
-# depends-on = [
-#     { task = "update-lockfile", args = [
-#         "{{ environment }}",
-#     ] },
-#     { task = "pack", args = [
-#         "{{ environment }}",
-#     ] },
-#     { task = "build", args = [
-#         "{{ environment }}",
-#     ] },
-# ]
+[tasks.create]
+args = ["environment"]
+depends-on = [
+    { task = "update-lockfile", args = ["{{ environment }}"] },
+    { task = "pack", args = ["{{ environment }}"] },
+    { task = "build", args = ["{{ environment }}"] }
+]
 
-[tasks]
-create-imodforge = { depends-on = [
-    { task = "update-lockfile", args = [
-        "imodforge",
-    ] },
-    { task = "pack", args = [
-        "imodforge",
-    ] },
-    { task = "build", args = [
-        "imodforge",
-    ] },
-] }
-imod-version = "IMOD_VERSION=$(powershell ./get_package_version.ps1 imod) && echo $IMOD_VERSION"
+[feature.imodforge.tasks.imod-version]
+cmd = "IMOD_VERSION=$(powershell ./get_package_version.ps1 imodforge imod) && echo $IMOD_VERSION"
 
 [environments]
 imodforge = { features = ["imodforge"], no-default-feature = true }

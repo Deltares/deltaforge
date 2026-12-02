@@ -56,6 +56,6 @@ The `imodforge` environment is only used for the pixi-pack command to create the
 The `default` environment is used to actually perform the tasks of creating an installer.
 
 To build an installer from scratch, `pixi pack` needs to be run, and after that `dotnet build`.
-This can be done in one go via `pixi run create-imodforge`.
+This can be done in one go via `pixi run create imodforge`.
 
 Other useful commands for testing are `pixi run build imodforge` (not packing every time), `pixi run test-install imodforge` and `pixi run test-uninstall imodforge` (create log files in the repo directory).

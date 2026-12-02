@@ -1,13 +1,13 @@
 param (
-    [string]$packageName
+    [Parameter(Mandatory)][string]$env_name,
+    [Parameter(Mandatory)][string]$packageName
 )
 
-$result = pixi list -e imodforge $packageName 2>$null | Select-String -Pattern "^$packageName\s+(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+).*"
+$result = pixi list -e $env_name $packageName 2>$null | Select-String -Pattern "^$packageName\s+(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+).*"
 $firstMatch = $result.Matches[0]
 
 $major = $firstMatch.Groups["major"].Value
 $minor = $firstMatch.Groups["minor"].Value
 $patch = $firstMatch.Groups["patch"].Value
 
-# Write-Output "$major.$minor.$patch"
-Write-Output "0.1.0"
+Write-Output "$major.$minor.$patch"
